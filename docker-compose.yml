@@ -1,3 +1,25 @@
 services:
-  redis:
-    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    db:
+
+      # Lightweight Linux footprint, quicker deployment times
+      image: postgres:16-alpine
+      restart: unless-stopped
+      shm_size: 128mb
+
+      environment:
+        POSTGRES_USER: ${DB_USERNAME_TEST}
+        POSTGRES_PASSWORD: ${DB_USERNAME_PASSWORD}
+        POSTGRES_DB: TravelPlanner
+
+      ports:
+        # Map port 5432 in docker container to port 5432 in localhost
+        - "5432:5432"
+
+      volumes:
+        - postgres_data:/var/lib/postgresql/data
+
+      networks:
+        - travelplanner-network
+
+    redis:
+      command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
