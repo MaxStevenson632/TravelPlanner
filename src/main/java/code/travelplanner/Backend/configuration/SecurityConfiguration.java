@@ -57,13 +57,14 @@ public class SecurityConfiguration {
 
         http.authorizeHttpRequests(auth -> auth
                 // Anybody can see /register, /login pages as well as load any styling files
-                .requestMatchers("/travelplanner/register", "/travelplanner/login", "/travelplanner/verify", "/css/**", "/js/**", "/error").permitAll()
+                .requestMatchers("/travelplanner/register", "/travelplanner/login", "/travelplanner/verify", "/css/**", "/js/**",
+                        "/error").permitAll()
                 // Logged-in users can access the following endpoints
                 .requestMatchers("/travelplanner/createTrip","/travelplanner/*/map-data", "/travelplanner/retrieve-trips",
                         "/travelplanner/*/members/addMember/*", "/travelplanner/users/*/search", "/travelplanner/waypoint/search",
                         "/travelplanner/*/addWaypoint", "/travelplanner/*/deleteLinkedWaypoint/*", "/travelplanner/map/getMapToken",
                         "/travelplanner/*/members/deleteMember/*", "/travelplanner/*/members/editMemberRole/*",
-                        "/travelplanner/map/getRoute").authenticated()
+                        "/travelplanner/map/getRoute", "/travelplanner/logout").authenticated()
                 // Any other URL is blocked unless user has logged in successfully
                 .anyRequest().authenticated());
 
@@ -97,7 +98,7 @@ public class SecurityConfiguration {
 
         CorsConfiguration corsConfiguration = new CorsConfiguration();
         // Allow backend to talk to front end
-        corsConfiguration.setAllowedOrigins(List.of("http://localhost:63342",
+        corsConfiguration.setAllowedOrigins(List.of("http://localhost:63342", "http://localhost:63343",
                 "https://travel-planner-dcpd.vercel.app"));
         // Allow certain actions for the frontend
         corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
