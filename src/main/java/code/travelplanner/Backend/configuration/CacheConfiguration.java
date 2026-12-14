@@ -38,13 +38,17 @@ public class CacheConfiguration {
         // waypoint cache, coordinates never change. Store until memory is full then use LRU to remove
         cacheConfigurations.put("waypointCoordinates", configuration.entryTtl(Duration.ZERO));
 
-        // Trip list cache, data lives for 2 hours
+        // Trip list cache, data lives for 168 hours
         // Cannot be until max-memory, lots of unused trips will be stored alongside hot data
         // Cleared every week
         cacheConfigurations.put("tripList", configuration.entryTtl(Duration.ofHours(168)));
 
         // Results from searching a waypoint cache, store until memory is full
         cacheConfigurations.put("waypointSearchResults",  configuration.entryTtl(Duration.ZERO));
+
+        // deniedTokens cache, store JWT tokens which are invalid
+        // Each token should stay in cache until the token expires
+        cacheConfigurations.put("deniedTokens", configuration.entryTtl(Duration.ofHours(24)));
 
         return RedisCacheManager
                 .builder(connectionFactory)
