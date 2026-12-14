@@ -13,6 +13,10 @@ import { handleReorderKeydown, displayWaypointForOrdering } from "./addWaypoint.
 import {waypointDeleteMode, exitWaypointDeleteMode, deleteWaypoint} from "./deleteWaypoint.js";
 import {deleteTripMode, exitTripDeleteMode, deleteTrip} from "./deleteTrip.js";
 
+import { logout } from './logout.js';
+
+document.getElementById('logoutBtn').addEventListener('click', logout);
+
 
 document.addEventListener("DOMContentLoaded", () => {
 
