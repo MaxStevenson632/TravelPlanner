@@ -1,11 +1,16 @@
 package code.travelplanner.Backend.user.Controller;
 
+import code.travelplanner.Backend.configuration.JwtAuthenticationFilter;
 import code.travelplanner.Backend.user.Dto.LoginResponseTokenDto;
 import code.travelplanner.Backend.user.Dto.UserLoginDto;
 import code.travelplanner.Backend.user.Dto.UserRegisterDto;
 import code.travelplanner.Backend.user.Dto.UserSearchDto;
 import code.travelplanner.Backend.user.Service.UserService;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -56,6 +61,27 @@ public class UserController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message",
                     e.getMessage()));
+        }
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(@RequestHeader(value = "Authorization", required = false) String authHeader) {
+
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        try {
+            userService.logoutUser(authHeader.substring(7));
+            return ResponseEntity.ok(
+                    Map.of("message", "Successfully logged out")
+            );
+        } catch (JwtException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("message",
+                    "Invalid token."));
+        } catch (DataAccessException e) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("message",
+                    "Logout could not be completed, please try again."));
         }
     }
 
