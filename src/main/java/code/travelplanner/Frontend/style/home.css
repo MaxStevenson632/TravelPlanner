@@ -98,12 +98,22 @@ body {
 }
 
 /* ---------- Username heading ---------- */
-.usernameHeader {
+#usernameHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
     margin: 0 0 2.5rem;
 }
 
-.usernameHeader h1 {
-    font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+/* Name on the left, logout on the right */
+#usernameHeader h1,
+#usernameHeader #sidebarUserName { order: 1; }
+#usernameHeader .logout-button { order: 2; }
+
+#usernameHeader h1,
+#usernameHeader #sidebarUserName {
+    font-family: 'Inter', 'Fraunces', Georgia, 'Times New Roman', serif;
     font-weight: 700;
     font-size: clamp(1.85rem, 3.5vw, 2.4rem);
     line-height: 1.05;
@@ -118,16 +128,36 @@ body {
 .tripsHeading {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: 0.5rem;
     margin-bottom: 1rem;
 }
 
 .tripsHeading h3 {
     font-size: 1rem;
     font-weight: 600;
-    margin: 0;
+    margin: 0 auto 0 0;   /* auto right margin pushes the buttons to the right */
     color: var(--text-main);
 }
+
+/* Delete on the left, add on the right */
+.tripsHeading #deleteTripBtn { order: 1; }
+.tripsHeading button:not(#deleteTripBtn) { order: 2; }
+
+/* Circle at rest, pill on hover (text revealed by .expandable-add-btn rules below) */
+.tripsHeading .expandable-add-btn {
+    margin: 0;
+    height: 2.25rem;
+    min-width: 2.25rem;
+    padding: 0;
+    border-radius: var(--radius-pill);
+    transition: padding 250ms ease, background 180ms ease;
+}
+.tripsHeading .expandable-add-btn:hover,
+.tripsHeading .expandable-add-btn:focus-visible {
+    padding: 0 0.9rem;
+}
+.tripsHeading .expandable-add-btn .text { white-space: nowrap; }
 
 /* ---------- Add-trip icon button ---------- */
 #addTripIconBtn {
@@ -838,4 +868,29 @@ input:focus {
 .tripListItem.delete-mode:hover,
 .person-row.delete-mode:hover {
     background-color: rgba(229, 62, 62, 0.12) !important;
+}
+
+.logout-button {
+    flex-shrink: 0;
+    padding: 0.5rem 1rem;
+    border: 1px solid #fff;
+    border-radius: 8px;
+    background: transparent;
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.logout-button:hover,
+.logout-button:focus-visible {
+    background-color: rgba(255, 255, 255, 0.15);
+    outline: none;
+}
+
+/* Hide when a trip's detail panel is open */
+#sideBarContainer:has(.detail-panel.is-visible) .logout-button {
+    display: none;
 }
