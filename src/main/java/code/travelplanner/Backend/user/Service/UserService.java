@@ -17,6 +17,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -96,6 +97,10 @@ public class UserService {
 
         // Generate JWT
         return jwtService.generateToken(user.getUserId(), user.getName());
+    }
+
+    public void logoutUser(String token) {
+        jwtService.denyToken(token);
     }
 
     public List<UserSearchDto> searchForUser(String query, Long tripId, Long requesterId) {
