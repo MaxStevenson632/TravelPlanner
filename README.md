@@ -30,12 +30,12 @@ A collaborative travel app with real-time route visualisation.
 | VIEWER | - View the trip                                                                                      | |
 
 ## Tech Stack
-- Frontend: HTML, CSS, JS hosted via Vercel 
-- Backend: Spring Boot, Spring Security, Java hosted via Render 
-- Database: PostgreSQL hosted via Supabase 
+- Frontend: HTML, CSS, JS (hosted via Vercel) 
+- Backend: Spring Boot, Spring Security, Java (hosted via Render) 
+- Database: PostgreSQL (hosted via Supabase) 
 - Authentication: JWT
 - API: Mapbox gl js, Brevo 
-- Cache: Redis hosted via Upstash 
+- Cache: Redis (hosted via Upstash)
 - Rate Limiter: Bucket4j
 
 ## Architecture
@@ -80,6 +80,7 @@ A collaborative travel app with real-time route visualisation.
 | POST   | /travelplanner/login    | Check user credentials |
 | POST   | /travelplanner/register | Create new user account | 
 | GET | /travelplanner/users/*/search | Search for user accounts |
+| POST | /travelplanner/logout | Invalidate active jwt token | 
 
 ### Verification
 | Method | Endpoint              | Description                                 | 
@@ -126,16 +127,27 @@ Cache additions & uses:
 | getCoordinates() in GeocodingService | The name of the waypoint |
 | /*/addWaypoint                       | Name of waypoint to add to trip  | 
 
-#### waypointSearchResults 
+#### waypointSearchResults cache
 - Purpose: Stores coordinates and names for every waypoint searched (including incomplete names, for example 'Lon' for 'London' will be stored)
 - TTL: Until memory is full then LRU to remove, waypoints never change 
 - Benefit: Less API usage, Nominatim API will not be called for popular locations
 
-Cache additions & Uses:
+Cache additions & uses:
 
 | Method                        | Key                                                   | 
 |-------------------------------|-------------------------------------------------------|
 | /travelplanner/waypoint/search | The string of characters user has entered (minimum 3) |
+
+### deniedTokens cache
+- Purpose: Stores the current jwt token when a user logs out 
+- TTl: Tokens live for 24 hours (the token's ttl) 
+- Benefit: Security (users can invalidate tokens)
+
+Cache additions & uses: 
+
+| Method                | Key                | 
+|-----------------------|--------------------|
+| /travelplanner/logout | The token jti (id) |
 
 ### Rate Limiting
 #### authBuckets
@@ -167,12 +179,13 @@ Cache additions & Uses:
 - 100 tokens per minute 
 - Based on userId 
 - Single row operations on DB so not using up too much resources
-- Endpoints: /* /members/addMember/ *, * /members/deleteMember/ *, members/editMemberRole/ *
+- Endpoints: /* /members/addMember/ *, * /members/deleteMember/ *, members/editMemberRole/ *, /logout
 
 ## How to run
 ### Local 
 - Clone repository 
 - Fill in .env with your own details 
+- Start up a docker PostgreSQL container
 - Go to register.html and click on the icon of the browser of your choice
 
 ### Production 
