@@ -138,7 +138,7 @@ Cache additions & uses:
 |-------------------------------|-------------------------------------------------------|
 | /travelplanner/waypoint/search | The string of characters user has entered (minimum 3) |
 
-### deniedTokens cache
+#### deniedTokens cache
 - Purpose: Stores the current jwt token when a user logs out 
 - TTl: Tokens live for 24 hours (the token's ttl) 
 - Benefit: Security (users can invalidate tokens)
